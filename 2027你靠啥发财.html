@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>2027年你靠啥发财？</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#0b2e4f,#0e5a6d 55%,#0a7a5c);min-height:100vh;color:#fff;display:flex;justify-content:center}
+.wrap{width:100%;max-width:440px;padding:28px 20px 40px}
+h1{font-size:30px;line-height:1.3;text-align:center;margin:18px 0 8px}
+.sub{text-align:center;opacity:.85;font-size:15px;margin-bottom:26px}
+.card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:22px;backdrop-filter:blur(6px)}
+.q{font-size:19px;font-weight:600;margin-bottom:16px;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.92);color:#123;border:0;border-radius:14px;padding:15px 16px;font-size:16px;margin:10px 0;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:#ffd166;border-radius:99px;transition:width .3s}
+.btn{display:block;width:100%;background:#ffd166;color:#5b3a00;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:700;margin-top:16px;cursor:pointer}
+.btn2{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.result{text-align:center}
+.emoji{font-size:72px;margin:6px 0}
+.rname{font-size:28px;font-weight:800;color:#ffd166;margin-bottom:10px}
+.rdesc{font-size:16px;line-height:1.7;opacity:.95}
+.lock{margin-top:18px;background:rgba(0,0,0,.25);border-radius:14px;padding:16px;font-size:15px;line-height:1.6}
+.blur{filter:blur(5px);user-select:none}
+.tip{text-align:center;font-size:13px;opacity:.7;margin-top:14px}
+canvas{display:none}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<canvas id="poster" width="750" height="1000"></canvas>
+<script>
+var QS=[
+{q:"发工资那天，你的第一反应是？",o:[["先存一半，雷打不动","稳"],["想想能投点什么让钱生钱","冲"],["请朋友吃顿好的，快乐先行","乐"],["列清单把该还的都还了","算"]]},
+{q:"朋友拉你合伙做个小生意，你会？",o:[["先看账本和风险，再决定","算"],["干！机会不等人","冲"],["小钱试试，亏了不心疼","乐"],["不太想，稳稳上班更安心","稳"]]},
+{q:"你手机里最常用的理财动作是？",o:[["看余额，心里有数","稳"],["刷行情，找机会","冲"],["领红包、薅羊毛","乐"],["记账，每笔都清清楚楚","算"]]},
+{q:"突然多出一笔意外之财，你会？",o:[["存起来当底气","稳"],["拿去博个大的","冲"],["旅游购物，犒劳自己","乐"],["还贷/补窟窿，优化结构","算"]]},
+{q:"你觉得赚钱最靠什么？",o:[["长期坚持，细水长流","稳"],["胆识和时机","冲"],["人缘和运气","乐"],["信息和算计","算"]]},
+{q:"看到别人靠副业月入过万，你会？",o:[["羡慕但不动，我的节奏挺好","稳"],["立刻研究，我能不能也做","冲"],["先问问他怎么搞的，取取经","乐"],["拆解他的模式，算投入产出","算"]]},
+{q:"你更愿意把钱花在哪？",o:[["保险和存款，安全感拉满","稳"],["课程/工具/人脉，投资自己","冲"],["吃喝玩乐，体验拉满","乐"],["能产生回报的东西","算"]]},
+{q:"2027年你最想实现的是？",o:[["存款翻倍，心里踏实","稳"],["抓住一个大机会，翻身","冲"],["边玩边赚，自由自在","乐"],["收入结构优化，睡后收入","算"]]}
+];
+var R={
+"稳":{e:"🐢",n:"守财乌龟型",p:"仅 18% 的人是这一型",t:"稳健 · 自律 · 长期主义",d:"你赚钱靠的是稳。2027年你的财运像存钱罐，只进不出，越攒越厚。别人追风口，你守现金流——年底回头看，跑赢大多数人。",l:"2027幸运月：3月、9月。贵人方位：正西。避坑提醒：别被高收益话术带偏，你的本金就是你的命。"},
+"冲":{e:"🦅",n:"猎鹰冲锋型",p:"仅 12% 的人是这一型，最稀有",t:"果断 · 冒险 · 抓风口",d:"你天生是抓机会的人。2027年你会遇到2-3个明显的风口，敢出手就有肉吃。你的问题从来不是赚不到，而是收不住——赚到记得落袋。",l:"2027幸运月：5月、11月。贵人方位：正南。避坑提醒：单笔投入别超过总资金三成，留子弹比梭哈重要。"},
+"乐":{e:"🐬",n:"乐天海豚型",p:"仅 27% 的人是这一型",t:"人缘 · 乐观 · 贵人运",d:"你的财运藏在人缘里。2027年朋友会给你带来意想不到的机会，饭局上的一句话可能就是一单生意。开心赚钱，是你的天赋。",l:"2027幸运月：2月、8月。贵人方位：东南。避坑提醒：借钱给朋友先想清楚，感情账最难算。"},
+"算":{e:"🦉",n:"算盘猫头鹰型",p:"仅 21% 的人是这一型",t:"精明 · 理性 · 信息差",d:"你赚钱靠脑子。2027年你适合做信息差、做精细化运营，别人看不上的小钱你能算出大利润。账算得清，钱自然来。",l:"2027幸运月：4月、10月。贵人方位：正北。避坑提醒：别算得太细错过窗口，有时候先上车再补票。"}
+};
+var step=-1,score={"稳":0,"冲":0,"乐":0,"算":0},finalKey="";
+var app=document.getElementById("app");
+function home(){
+ app.innerHTML='<h1>💰 2027年<br>你靠啥发财？</h1><div class="sub">5道题，8道题测出你的发财命<br>已有 128,406 人测过 · 测完分享享0.99元解锁详解</div>'+
+ '<div class="card"><div class="q">测完你会知道：</div><div class="rdesc">🦅 你的发财命格<br>🍀 2027幸运月份与贵人方位<br>⚠️ 明年最该避开的破财坑</div>'+
+ '<button class="btn" onclick="start()">开始测试 →</button></div><div class="tip">趣味测试，结果仅供娱乐</div>';
+}
+function start(){step=0;score={"稳":0,"冲":0,"乐":0,"算":0};showQ();}
+function showQ(){
+ var q=QS[step];
+ var h='<div class="bar"><i style="width:'+(step/QS.length*100)+'%"></i></div><div class="card"><div class="q">'+(step+1)+'. '+q.q+'</div>';
+ q.o.forEach(function(o){h+='<button class="opt" onclick="pick(\''+o[1]+'\')">'+o[0]+'</button>';});
+ app.innerHTML=h+'</div>';
+}
+function pick(k){score[k]++;step++;if(step<QS.length)showQ();else result();}
+function result(){
+ finalKey=Object.keys(score).sort(function(a,b){return score[b]-score[a];})[0];
+ var r=R[finalKey];
+ app.innerHTML='<div class="card result"><div class="emoji">'+r.e+'</div><div class="rname">'+r.n+'</div><div style="color:#ffd166;font-size:15px;margin-bottom:14px">'+r.p+'</div><div class="rdesc" style="font-size:17px">🔮 你的2027发财密码已生成<br>💰 哪几个月财运爆棚？<br>🧭 贵人藏在哪个方向？<br>💣 哪个坑踩了要破财？</div>'+'<div class="lock">🔒 <b>你的2027财运详解</b><div class="blur" style="margin-top:8px">'+r.l+'</div>'+
+ '<button class="btn" onclick="unlock()">分享给好友，¥0.99解锁详解（原价¥1.99）</button>'+
+ '<button class="btn btn2" onclick="pay()">¥1.99 直接解锁（不分享价）</button></div>'+
+ '<button class="btn btn2" onclick="poster()">保存结果海报</button>'+
+ '<button class="btn btn2" onclick="home()">再测一次</button></div>'+
+ '<div class="tip">把海报发朋友圈，看看朋友是什么型</div>';
+}
+function unlock(){
+ var r=R[finalKey];
+ var t="我测出是「"+r.n+"」"+r.e+" 你2027靠什么赚钱？快来测你靠啥发财！";
+ if(navigator.share){navigator.share({title:"2027年你靠啥发财？",text:t}).then(showLock).catch(function(){});}
+ else{copyText(t);alert("分享文案已复制，去粘贴发给好友吧！");showLock();}
+}
+function pay(){alert("原型演示：正式版这里接微信支付");showLock();}
+function showLock(){
+ var r=R[finalKey];var el=document.querySelector(".lock");
+ el.innerHTML='🍀 <b>你的2027财运详解</b><div style="margin-top:8px;line-height:1.7">'+r.l+'</div>';
+}
+function copyText(t){var i=document.createElement("textarea");i.value=t;document.body.appendChild(i);i.select();try{document.execCommand("copy");}catch(e){}i.remove();}
+function poster(){
+ var r=R[finalKey],c=document.getElementById("poster"),x=c.getContext("2d");
+ var g=x.createLinearGradient(0,0,750,1000);g.addColorStop(0,"#0b2e4f");g.addColorStop(.55,"#0e5a6d");g.addColorStop(1,"#0a7a5c");
+ x.fillStyle=g;x.fillRect(0,0,750,1000);x.fillStyle="#fff";x.textAlign="center";
+ x.font="bold 44px sans-serif";x.fillText("我2027靠啥发财",375,120);
+ x.font="150px sans-serif";x.fillText(r.e,375,330);
+ x.fillStyle="#ffd166";x.font="bold 56px sans-serif";x.fillText(r.n,375,450);
+ x.fillStyle="#fff";x.font="30px sans-serif";
+ wrap(x,r.d,375,530,620,44);
+ x.font="28px sans-serif";x.fillStyle="rgba(255,255,255,.85)";
+ x.fillText("你2027靠什么赚钱？扫码来测",375,790);
+ var qr=new Image();qr.onload=function(){x.fillStyle="#fff";x.fillRect(295,810,160,160);x.drawImage(qr,300,815,150,150);
+ var a=document.createElement("a");a.download="发财命格.png";a.href=c.toDataURL("image/png");a.click();};
+ qr.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACfklEQVR4nO2bTWrkMBCFvxoZeilDDtBHsW82zJHmBtZRcoAGexmwebOQ5HQmEyYBx7SgtGja7m9R8HhS/ahNfGWlH1/CwXnnnXfeeeed/4i3sjpI1gFLh42LWf4wM7PxxHicP5gfJEkzQFwBNiNdJU0ESZLe8t8dj/MH80txqI2LWRZ5mLfyzqw7Ox7nj+G7d2/irSONQaT+hljOjcf5Y/n3+i4dDKrfzo7H+WP5KmEUFK+GFZYeDfPTCsB9C+TR4nf+U3wyM7MeGGawkSAbARvZcvp8bjzOH8Rn/75pUm5Vy/hixdjnxeP8sXzW14bfPUBYBYLUB5T6WcZSfjgpHueP5dG+IK71cQ5i0IomyNVxLpGnR4vf+U/xqQfp+aLcv0rXFwOCGOYCZqUfNX7nP1rZutmccbfuDFXacG9s929jfNUtrkhzKA3JCYC4C1+blK5va3zVl7CLTFa6/Drj52/D/L4/r3lD1lRP3Vc7g/u3VZ6aOleRiTWdfk2tJD9/m+alZzNYLllVs34z/bqWXZlkF58PtslX/xKqf/NJrDf1by6H3b/t8WW+MExAqo1JAwMIsh3UOfE4/038ZrUW2iwbNneio6Qpvvh8oU2+5s9zTZPvat1Yb+Xkdofvzw3yd/3nu0qJ107WfvXK9W2RL/Oj8hRWJQsijVbfL08rPj9qnR/y1AjsZ/VvqX/jSk2sT4zH+YP4/fyllEFF2tfWFX7+Nsy/u0I3/DaUrmvZs4dp65T60+Jx/lj+H1ckgeHZgHgzUq2Fvf5tkv/7/qTSVVXQ5SIjzhjxVrlHi9/5/6zanwTYZ0VT3GfCebDk86NGefP/dzvvvPPOO+/86fwfyY7SJTjq2H0AAAAASUVORK5CYII=";
+ if(false){var a=document.createElement("a");a.download="发财命格.png";a.href=c.toDataURL("image/png");a.click();}
+}
+function wrap(x,t,cx,y,mw,lh){var line="",yy=y;for(var i=0;i<t.length;i++){line+=t[i];if(x.measureText(line).width>mw){x.fillText(line,cx,yy);yy+=lh;line="";}}x.fillText(line,cx,yy);}
+home();
+</script></body></html>
